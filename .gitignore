@@ -1,0 +1,5 @@
+# Generado por npm (Node)
+node_modules/
+
+# Generado por React
+build/
