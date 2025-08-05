@@ -31,6 +31,7 @@ function Board({ xIsNext, squares, onPlay }) {
       status = 'Next Player: ' + (xIsNext ? 'X' : 'O');
     }
 
+    console.log(squares)
   return (
     <>
       <div className="status">{status}</div>
@@ -51,35 +52,58 @@ function Board({ xIsNext, squares, onPlay }) {
       </div>
     </>
   );  
+  
 }
 
 function calculateWinner(squares){
 
-  const lines = [
-    [0, 1, 2],
-    [3, 4, 5],
-    [6, 7, 8],
-    [0, 3, 6],
-    [1, 4, 7],
-    [2, 5, 8],
-    [0, 4, 8],
-    [2, 4, 6]
-  ];
+  // horizontal
+  for(let i = 0; i < squares.length; i+=3){
+    if(squares[i] && squares[i] === squares[i+1] && squares[i] === squares[i+2]){
+      return squares[i]
+    }
+  }
 
-  for (let i = 0; i < lines.length; i++) {
-    const [a, b, c] = lines[i];
-    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
-      return squares[a];
+  //vertical
+  for(let i = 0; i < 3; i++){ // fila * ancho tablero + i = columna
+    if(squares[i] && squares[i] === squares[1 * 3 + i ] && squares[i] === squares[2 * 3 + i]){
+      return squares[i]
+    }
+  }
+
+  //diagonal principal
+  for(let i = 0; i < squares.length; i++){ // fila * ancho tablero + col
+
+    if(Math.floor(i/3 === i % 3)){ //FILA === COLUMNA ---> CORREGIR PORQUE SE ROMPE EN TABLERO 4X3
+
+      if(squares[i] && squares[i] === squares[1 * (3 + 1)] && squares[i] === squares[2 * (3 + 1)]){ 
+        return squares[i]
+      }
+    }
+  }
+
+  //diagonal secundaria
+  for (let i = 0; i < squares.length; i++) {  // fila * ancho tablero + col
+
+    if (Math.floor(i / 3) + (i % 3) === 3 - 1) { 
+      let i = 0 * (3) + 2;
+      if (squares[i] && squares[i] === squares[1 * 3 + 1] && squares[i] === squares[2 * 3 + 0]){ 
+        return squares[i];
+      }
     }
   }
   return null;
 }
 
+
 export default function Game(){
-  const[history, setHistory] = useState([Array(9).fill(null)]);
-  const [currentMove, setCurrentMove] = useState(0)
+  const [history, setHistory] = useState([Array(9).fill(null)]);
+  const [currentMove, setCurrentMove] = useState(0);
+  const [currentHover, setCurrentHover] = useState(null);
+
   const xIsNext = currentMove % 2 === 0;
-  const currentSquares = history[currentMove];
+  const tableShow = currentHover !== null ? currentHover : currentMove;
+  const currentSquares = history[tableShow];
     
 
   function handlePlay(nextSquares) {
@@ -101,7 +125,9 @@ export default function Game(){
     }
     return (
       <li key={move}>
-        <button onClick={() => jumpTo(move)}>{description}</button>
+        <button
+          onMouseOver={() => setCurrentHover(move)} onMouseOut={() => setCurrentHover(null)} onClick={() => jumpTo(move)}> {description}
+        </button>
       </li>
     );
   });
@@ -117,18 +143,3 @@ export default function Game(){
     </div>
   );
 }
-
-// const bt = document.getElementById();
-//     bt.addEventListener(
-//       "mouseover",
-//       (event) => {
-//         // highlight the mouseover target
-//         event.target.style.color = "orange";
-    
-//         // reset the color after a short delay
-//         setTimeout(() => {
-//           event.target.style.color = "";
-//         }, 500);
-//       },
-//       false,
-//     );
