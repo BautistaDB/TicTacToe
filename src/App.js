@@ -1,15 +1,15 @@
-import { use, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 
 function Square({value, onSquareClick}) {
 
   return <button className="square" onClick={onSquareClick}>{value}</button>;
 }
 
-function Board({ xIsNext, squares, onPlay }) {
+function Board({ xIsNext, squares, ancho, alto, onPlay }) {
 
   function handleClick(i) {
 
-    if (squares[i] || calculateWinner(squares)) {
+    if (squares[i] || calculateWinner(squares, alto, ancho)) {
       return;
     }
 
@@ -22,7 +22,7 @@ function Board({ xIsNext, squares, onPlay }) {
     }
     onPlay(nextSquares)
   }
-    const winner = calculateWinner(squares);
+    const winner = calculateWinner(squares, alto, ancho);
     let status;
     
     if(winner){
@@ -36,6 +36,13 @@ function Board({ xIsNext, squares, onPlay }) {
     <>
       <div className="status">{status}</div>
       <div className="board-row">
+        {squares.map((square, index) => (
+          <Square key={index} value={square} onSquareClick={() => handleClick(index)} />
+        ))}
+      </div>
+    </>  
+        ); 
+      /* <div className="board-row">
         <Square value={squares[0]} onSquareClick={() => handleClick(0)} />
         <Square value={squares[1]} onSquareClick={() => handleClick(1)} />
         <Square value={squares[2]} onSquareClick={() => handleClick(2)} />
@@ -49,10 +56,7 @@ function Board({ xIsNext, squares, onPlay }) {
         <Square value={squares[6]} onSquareClick={() => handleClick(6)} />
         <Square value={squares[7]} onSquareClick={() => handleClick(7)} />
         <Square value={squares[8]} onSquareClick={() => handleClick(8)} />
-      </div>
-    </>
-  );  
-  
+      </div> */     
 }
 
 function calculateWinner(squares){
@@ -97,14 +101,20 @@ function calculateWinner(squares){
 
 
 export default function Game(){
-  const [history, setHistory] = useState([Array(9).fill(null)]);
+  const [{alto, ancho}, setBoardDimensions] = useState({alto: 3, ancho: 3});
+  const [history, setHistory] = useState([Array(alto * ancho).fill(null)]);
   const [currentMove, setCurrentMove] = useState(0);
   const [currentHover, setCurrentHover] = useState(null);
 
+  useEffect(() => { 
+    // Resetear history
+    setHistory([Array(alto * ancho).fill(null)]);
+  }, [alto, ancho])
+
+
   const xIsNext = currentMove % 2 === 0;
   const tableShow = currentHover !== null ? currentHover : currentMove;
-  const currentSquares = history[tableShow];
-    
+  const currentSquares = history[tableShow];    
 
   function handlePlay(nextSquares) {
     const nextHistory = [...history.slice(0, currentMove + 1), nextSquares];
@@ -135,11 +145,27 @@ export default function Game(){
   return(
     <div className='game'>
       <div className='game-board'>
-        <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
+        <FormularioBoard onChange={setBoardDimensions} /><br></br>
+        <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} ancho={ancho} alto={alto}/>
       </div>
       <div className='game-info'>
         <ol>{moves}</ol>
       </div>
     </div>
+  );
+}
+
+
+function FormularioBoard({ onChange }) {
+    const [filas, setFilas] = useState(3);
+    const [columnas, setColumnas] = useState(3);
+  // Reiniciar history al cambiar los valores
+
+  return (
+    <form>
+      <label> Filas:<input type="number" value={filas} onChange={(e) => setFilas(e.target.value)} /> </label> 
+      <label> Columnas: <input type="number" value={columnas} onChange={(e) => setColumnas(e.target.value)}/> </label>
+      <button type="button" onClick={() => onChange({ alto: parseInt(filas), ancho: parseInt(columnas) })}>Enviar</button>
+    </form>
   );
 }
