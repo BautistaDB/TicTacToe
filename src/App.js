@@ -1,3 +1,5 @@
+import FormularioBoard from "./settings";
+import calculateWinner from "./winner";
 import { use, useEffect, useState } from "react";
 
 function Square({ value, onSquareClick }) {
@@ -8,7 +10,7 @@ function Square({ value, onSquareClick }) {
   );
 }
 
-function Board({ xIsNext, squares, ancho, onPlay }) {
+function Board({ xIsNext, squares, ancho, onPlay, alto }) {
   function handleClick(i) {
     if (squares[i] || calculateWinner(squares, ancho)) {
       return;
@@ -38,7 +40,7 @@ function Board({ xIsNext, squares, ancho, onPlay }) {
     <>
       <div className="status">{status}</div>
       <div className="board">
-        {[...Array(squares.length / ancho)].map((_, filaIndex) => {
+        {[...Array(alto)].map((_, filaIndex) => {
           const start = filaIndex * ancho;
           const end = start + ancho;
           const filaSquares = squares.slice(start, end);
@@ -51,7 +53,7 @@ function Board({ xIsNext, squares, ancho, onPlay }) {
                   <Square
                     key={index}
                     value={square}
-                    onSquareClick={() => handleClick(index)}
+                    onSquareClick={() =>   (index)}
                   />
                 );
               })}
@@ -63,72 +65,8 @@ function Board({ xIsNext, squares, ancho, onPlay }) {
   );
 }
 
-function calculateWinner(squares, ancho) {
-  // horizontal
-  for (let i = 0; i < squares.length; i += ancho) {
-    for (let j = 0; j < ancho - 2; j++) {
-      const puntero = i + j;
-      if (
-        squares[puntero] &&
-        squares[puntero] === squares[puntero + 1] &&
-        squares[puntero] === squares[puntero + 2]
-      ) {
-        return squares[puntero];
-      }
-    }
-  }
-
-  //vertical
-  const altura = squares.length / ancho;
-  for (let columna = 0; columna < ancho; columna++) {
-    // fila * ancho tablero + i = columna
-    for (let fila = 0; fila < altura - 2; fila++) {
-      const puntero = columna + (fila * ancho);
-      if (
-        squares[puntero] &&
-        squares[puntero] === squares[1 * ancho + puntero] &&
-        squares[puntero] === squares[2 * ancho + puntero]
-      ) {
-        return squares[puntero];
-      }
-    }
-  }
-
-  //diagonal principal
-for (let i = 0; i < squares.length; i++) {
-  for (let j = 0; j < altura - 2; j++) {
-    const puntero = j * (ancho + 1);
-    if (
-      squares[puntero] &&
-      squares[puntero] === squares[puntero + (ancho + 1)] &&
-      squares[puntero] === squares[puntero + 2 * (ancho + 1)]
-    ) {
-      return squares[puntero];
-    }
-  }
-}
-
-  //diagonal secundaria
-  for (let i = 0; i < squares.length; i++) {
-    // fila * ancho tablero + col
-
-    if (Math.floor(i / 3) + (i % 3) === 3 - 1) {
-      let i = 0 * 3 + 2;
-      if (
-        squares[i] &&
-        squares[i] === squares[1 * 3 + 1] &&
-        squares[i] === squares[2 * 3 + 0]
-      ) {
-        return squares[i];
-      }
-    }
-  }
-  return null;
-}
-
-export default function Game() {
-  const [ancho, setAncho] = useState(3);
-  const [history, setHistory] = useState([Array(3 * ancho).fill(null)]);
+function Game({ alto, ancho }) {
+  const [history, setHistory] = useState([Array(alto * ancho).fill(null)]);
   const [currentMove, setCurrentMove] = useState(0);
   const [currentHover, setCurrentHover] = useState(null);
 
@@ -142,12 +80,12 @@ export default function Game() {
     setCurrentMove(nextHistory.length - 1);
   }
 
-  function pageBoard({ alto, ancho }) {
-    setAncho(ancho);
-    setHistory([Array(alto * ancho).fill(null)]);
-    setCurrentMove(0);
-    setCurrentHover(null);
-  }
+    useEffect(() =>{
+      setHistory([Array (alto * ancho).fill(null)]);
+      setCurrentMove(0);
+      setCurrentHover(null);
+    },[alto, ancho])
+  
 
   function jumpTo(nextMove) {
     setCurrentMove(nextMove);
@@ -177,13 +115,13 @@ export default function Game() {
   return (
     <div className="game">
       <div className="game-board">
-        <FormularioBoard onChange={pageBoard} />
         <br></br>
         <Board
           xIsNext={xIsNext}
           squares={currentSquares}
           onPlay={handlePlay}
           ancho={ancho}
+          alto={alto}
         />
       </div>
       <div className="game-info">
@@ -193,39 +131,24 @@ export default function Game() {
   );
 }
 
-function FormularioBoard({ onChange }) {
-  //onChange recibe una prop envia los datos al componente padre
-  const [filas, setFilas] = useState(3);
-  const [columnas, setColumnas] = useState(3);
+export default function Settings() {
+  const [ancho, setAncho] = useState(5);
+  const [alto, setAlto] = useState(4);
+
+  
+  
+  function dimension({alto, ancho}){
+    setAlto(alto)
+    setAncho(ancho)
+  }
+  
+
 
   return (
-    <form>
-      <label>
-        {" "}
-        Filas:
-        <input
-          type="number"
-          value={filas}
-          onChange={(e) => setFilas(e.target.value)}
-        />{" "}
-      </label>
-      <label>
-        {" "}
-        Columnas:{" "}
-        <input
-          type="number"
-          value={columnas}
-          onChange={(e) => setColumnas(e.target.value)}
-        />{" "}
-      </label>
-      <button
-        type="button"
-        onClick={() =>
-          onChange({ alto: parseInt(filas), ancho: parseInt(columnas) })
-        }
-      >
-        Enviar
-      </button>
-    </form>
+    <>
+      <FormularioBoard alto={alto} ancho={ancho} onChange={dimension} />
+
+      <Game ancho={ancho} alto={alto} />
+    </>
   );
 }
